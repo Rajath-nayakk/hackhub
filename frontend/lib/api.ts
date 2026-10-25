@@ -6,33 +6,52 @@ const API_URL =
 /* ================================ */
 
 export async function getHackathons() {
-  const response = await fetch(
-    `${API_URL}/api/hackathons`,
-    {
-      cache: "no-store",
+  try {
+    const response = await fetch(
+      `${API_URL}/api/hackathons`,
+      {
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch hackathons: ${response.statusText}`);
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch hackathons");
+    return await response.json();
+  } catch (error) {
+    console.warn("Unable to fetch hackathons from backend:", error);
+    return {
+      success: false,
+      data: [],
+      source: "unavailable",
+      error: "Backend service unreachable or starting up",
+    };
   }
-
-  return response.json();
 }
 
 export async function getHackathonById(id: string) {
-  const response = await fetch(
-    `${API_URL}/api/hackathons/${id}`,
-    {
-      cache: "no-store",
+  try {
+    const response = await fetch(
+      `${API_URL}/api/hackathons/${id}`,
+      {
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch hackathon: ${response.statusText}`);
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch hackathon");
+    return await response.json();
+  } catch (error) {
+    console.warn(`Unable to fetch hackathon ${id} from backend:`, error);
+    return {
+      success: false,
+      data: null,
+      error: "Backend service unreachable or starting up",
+    };
   }
-
-  return response.json();
 }
 
 /* ================================ */
@@ -40,18 +59,27 @@ export async function getHackathonById(id: string) {
 /* ================================ */
 
 export async function getProjects() {
-  const response = await fetch(
-    `${API_URL}/api/projects`,
-    {
-      cache: "no-store",
+  try {
+    const response = await fetch(
+      `${API_URL}/api/projects`,
+      {
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch projects: ${response.statusText}`);
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch projects");
+    return await response.json();
+  } catch (error) {
+    console.warn("Unable to fetch projects from backend:", error);
+    return {
+      success: false,
+      data: [],
+      error: "Backend service unreachable or starting up",
+    };
   }
-
-  return response.json();
 }
 
 export async function getProjectById(id: string) {
