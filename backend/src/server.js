@@ -92,16 +92,17 @@ app.use((err, req, res, next) => {
   });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`HackHub API running on port ${PORT}`);
-  // Start automated background hackathon discovery engine (6-hour refresh interval)
-  discoveryEngine.startScheduler(6);
-});
+let server = null;
 
 // Graceful Shutdown handling for Render
 const handleShutdown = (signal) => {
   console.log(`[Process] Received ${signal}. Initiating graceful shutdown...`);
   discoveryEngine.stopScheduler();
+
+  if (!server) {
+    process.exit(0);
+    return;
+  }
 
   server.close(() => {
     console.log("[Process] HTTP server closed successfully.");
@@ -115,5 +116,15 @@ const handleShutdown = (signal) => {
   }, 10000);
 };
 
-process.on("SIGTERM", () => handleShutdown("SIGTERM"));
-process.on("SIGINT", () => handleShutdown("SIGINT"));
+if (require.main === module) {
+  server = app.listen(PORT, () => {
+    console.log(`HackHub API running on port ${PORT}`);
+    // Start automated background hackathon discovery engine (6-hour refresh interval)
+    discoveryEngine.startScheduler(6);
+  });
+
+  process.on("SIGTERM", () => handleShutdown("SIGTERM"));
+  process.on("SIGINT", () => handleShutdown("SIGINT"));
+}
+
+module.exports = { app };
