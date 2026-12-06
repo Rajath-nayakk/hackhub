@@ -41,19 +41,33 @@ function validateHackathon(hackathon) {
   }
 
   // Date chronological sanity checks
-  if (hackathon.event_start && hackathon.event_end) {
-    const start = new Date(hackathon.event_start).getTime();
-    const end = new Date(hackathon.event_end).getTime();
-    if (start > end) {
-      errors.push("event_start is after event_end");
+  let start = null;
+  let end = null;
+
+  if (hackathon.event_start) {
+    start = new Date(hackathon.event_start).getTime();
+    if (Number.isNaN(start)) {
+      errors.push("Invalid event_start date");
     }
   }
 
-  if (hackathon.registration_deadline && hackathon.event_end) {
+  if (hackathon.event_end) {
+    end = new Date(hackathon.event_end).getTime();
+    if (Number.isNaN(end)) {
+      errors.push("Invalid event_end date");
+    }
+  }
+
+  if (start !== null && end !== null && !Number.isNaN(start) && !Number.isNaN(end) && start > end) {
+    errors.push("event_start is after event_end");
+  }
+
+  if (hackathon.registration_deadline) {
     const reg = new Date(hackathon.registration_deadline).getTime();
-    const end = new Date(hackathon.event_end).getTime();
-    // Allow small grace window for registration closing right at event conclusion
-    if (reg > end + 86400000) {
+    if (Number.isNaN(reg)) {
+      errors.push("Invalid registration_deadline date");
+    } else if (end !== null && !Number.isNaN(end) && reg > end + 86400000) {
+      // Allow small grace window for registration closing right at event conclusion
       errors.push("registration_deadline is significantly after event_end");
     }
   }

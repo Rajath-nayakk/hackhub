@@ -119,6 +119,17 @@ const invalidChronology = validateHackathon({
 });
 assert.strictEqual(invalidChronology.valid, false, "Should reject event where start > end");
 
+const invalidDates = validateHackathon({
+  title: "Malformed Date Hack",
+  organizer: "Date Society",
+  website_url: "https://datesociety.org",
+  event_start: "not-a-valid-date",
+  registration_deadline: "also-invalid",
+});
+assert.strictEqual(invalidDates.valid, false, "Should reject unparseable date strings");
+assert.ok(invalidDates.errors.includes("Invalid event_start date"), "Should report invalid event_start");
+assert.ok(invalidDates.errors.includes("Invalid registration_deadline date"), "Should report invalid registration_deadline");
+
 const validCandidate = validateHackathon({
   title: "Legitimate Hackathon",
   organizer: "Engineering Society",
